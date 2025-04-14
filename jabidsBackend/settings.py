@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import List, Dict
-import os, dj_database_url
+import os
+import dj_database_url
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -15,7 +16,7 @@ SECRET_KEY: str = 'django-insecure-z=n$axtvlrgnjiwmsh*9)ez$v&bjrw$d@bea)h&p)x!6m
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG: bool = True
 
-ALLOWED_HOSTS: List[str] = ['localhost', '127.0.0.1', '0.0.0.0', "@dpg-cvu24ap5pdvs73e3l6d0-a.frankfurt-postgres.render.com"]
+ALLOWED_HOSTS: List[str] = ['localhost', '127.0.0.1', '0.0.0.0', "@dpg-cvu24ap5pdvs73e3l6d0-a.frankfurt-postgres.render.com", "@dpg-cvufmbh5pdvs73c2tjs0-a.oregon-postgres.render.com"]
 
 
 # Application definition
