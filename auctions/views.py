@@ -47,7 +47,7 @@ class AuctionListCreateView(BaseListCreateView):
 
         # Subquery to get highest bid per auction
         highest_bid_subquery = Bid.objects.filter(
-            auction=OuterRef('pk')
+            auction_id=OuterRef('pk')
         ).order_by('-price').values('price')[:1]
 
         # Use Coalesce so that auctions with no bids fall back to starting_price
