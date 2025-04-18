@@ -60,29 +60,24 @@ class BidSerializer(serializers.ModelSerializer):
         fields = ('id', 'price', 'creation_date', 'bidder_name', 'auction_id')
         read_only_fields = ('creation_date', )
 
-    def validate_price(self, value):
-        if value <= 0:
-            raise serializers.ValidationError("Price must be greater than 0.")
+    def validate(self, data):
+        price = data.get('price')
+        auction_id = data.get('auction_id')
 
-        auction_id = self.validated_data.get('auction_id')
-        if auction_id:
-            try:
-                auction = Auction.objects.get(id=auction_id)
-            except Auction.DoesNotExist:
-                raise serializers.ValidationError("Auction does not exist.")
+        if price is None or price <= 0:
+            raise serializers.ValidationError({"price": "Price must be greater than 0."})
 
-            if not auction.is_open:
-                raise serializers.ValidationError(
-                    "Auction is closed. Cannot place a bid."
-                )
+        try:
+            auction = Auction.objects.get(id=auction_id)
+        except Auction.DoesNotExist:
+            raise serializers.ValidationError({"auction_id": "Auction does not exist."})
 
-            highest_bid = Bid.objects.filter(
-                auction_id=auction_id
-            ).order_by('-price').first()
+        if not auction.is_open:
+            raise serializers.ValidationError({"auction_id": "Auction is closed. Cannot place a bid."})
 
-            if highest_bid and value <= highest_bid.price:
-                raise serializers.ValidationError(
-                    "Bid must be higher than the current highest bid."
-                )
+        highest_bid = Bid.objects.filter(auction_id=auction_id).order_by('-price').first()
 
-        return value
+        if highest_bid and price <= highest_bid.price:
+            raise serializers.ValidationError({"price": "Bid must be higher than the current highest bid."})
+
+        return data
