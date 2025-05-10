@@ -22,6 +22,7 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
     )
     closing_date = serializers.DateTimeField(format="%Y-%m-%d %H:%M:%S")
     is_open = serializers.BooleanField(read_only=True)
+    category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all())
 
     def validate_closing_date(self, value):
         now = timezone.now()
