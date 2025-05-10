@@ -41,10 +41,8 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
 class AuctionSerializer(BaseAuctionSerializer):
     class Meta:
         model = Auction
-        fields = (
-            'id', 'title', 'closing_date', 'thumbnail',
-            'starting_price', 'is_open'
-        )
+        fields = '__all__'
+        read_only_fields = ('creation_date', 'is_open', 'id')
 
 
 class AuctionDetailSerializer(BaseAuctionSerializer):

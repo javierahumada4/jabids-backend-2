@@ -21,13 +21,17 @@ class BaseListCreateView(generics.ListCreateAPIView):
     def get_permissions(self):
         if self.request.method == 'POST':
             return [IsAuthenticated()]
-        if self.request.method == 'GET':
+        else:
             return [AllowAny()]
-        return super().get_permissions()
 
 
-class AuctionListCreateView(BaseListCreateView):
+class AuctionListCreateView(generics.ListCreateAPIView):
     serializer_class = AuctionSerializer
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAuthenticated()]
+        else:
+            return [AllowAny()]
 
     def get_queryset(self):
         queryset = Auction.objects.all()
@@ -84,8 +88,8 @@ class AuctionListCreateView(BaseListCreateView):
 
         return queryset
 
-    # def perform_create(self, serializer):
-    #     serializer.save(creator=self.request.user)
+    def perform_create(self, serializer):
+        serializer.save(creator=self.request.user)
 
 
 class AuctionDetailView(generics.RetrieveUpdateDestroyAPIView):
