@@ -16,7 +16,7 @@ SECRET_KEY: str = 'django-insecure-z=n$axtvlrgnjiwmsh*9)ez$v&bjrw$d@bea)h&p)x!6m
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG: bool = True
 
-ALLOWED_HOSTS: List[str] = ['localhost', '127.0.0.1', '0.0.0.0', "@dpg-cvu24ap5pdvs73e3l6d0-a.frankfurt-postgres.render.com", "@dpg-cvufmbh5pdvs73c2tjs0-a.oregon-postgres.render.com", "jabids-backend-2.onrender.com"]
+ALLOWED_HOSTS: List[str] = ['localhost', '127.0.0.1', '0.0.0.0', "@dpg-cvu24ap5pdvs73e3l6d0-a.frankfurt-postgres.render.com", "@dpg-cvufmbh5pdvs73c2tjs0-a.oregon-postgres.render.com", "jabids-backend-2.onrender.com", "@dpg-d0fopn2dbo4c73amr20g-a.oregon-postgres.render.com"]
 
 
 # Application definition
