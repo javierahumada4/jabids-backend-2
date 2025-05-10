@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Auction, Category, Bid
+from users.models import CustomUser
 from django.utils import timezone
 from datetime import timedelta
 
@@ -24,6 +25,9 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
     is_open = serializers.BooleanField(read_only=True)
     category = serializers.SlugRelatedField(
         queryset=Category.objects.all(), slug_field='name'
+    )
+    creator = serializers.PrimaryKeyRelatedField(
+        queryset=CustomUser.objects.all(), write_only=True
     )
 
     def validate_closing_date(self, value):
