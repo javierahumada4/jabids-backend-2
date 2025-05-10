@@ -113,7 +113,7 @@ class BidDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def update(self, request, *args, **kwargs):
         bid = self.get_object()
-        auction = bid.auction
+        auction = bid.auction_id
 
         if not auction.is_open:
             return Response({"detail": "Cannot edit bid. Auction is closed."},
@@ -123,7 +123,7 @@ class BidDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def destroy(self, request, *args, **kwargs):
         bid = self.get_object()
-        auction = bid.auction
+        auction = bid.auction_id
 
         if not auction.is_open:
             return Response({"detail": "Cannot delete bid. Auction is closed."},

@@ -55,16 +55,16 @@ class Bid(models.Model):
         max_digits=10, decimal_places=2, validators=[MinValueValidator(0)]
     )
     creation_date: timezone.datetime = models.DateTimeField(auto_now_add=True)
-    bidder: CustomUser = models.ForeignKey(
+    bidder_name: CustomUser = models.ForeignKey(
         CustomUser, on_delete=models.CASCADE, related_name='bids'
     )
-    auction: Auction = models.ForeignKey(
+    auction_id: Auction = models.ForeignKey(
         Auction, on_delete=models.CASCADE, related_name='bids'
     )
 
     class Meta:
         ordering: tuple = ('price',)
-        unique_together: tuple = ('price', 'bidder', 'auction')
+        unique_together: tuple = ('price', 'bidder_name', 'auction_id')
 
     def __str__(self) -> str:
-        return f"Bid {self.id} for auction {self.auction.id} by {self.bidder.username}"
+        return f"Bid {self.id} for auction {self.auction_id.id} by {self.bidder_name.username}"
