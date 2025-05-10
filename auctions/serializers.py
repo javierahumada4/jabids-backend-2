@@ -35,7 +35,7 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Auction
-        fields = '__all__'
+        exclude = ['creator']
 
 
 class AuctionSerializer(BaseAuctionSerializer):
