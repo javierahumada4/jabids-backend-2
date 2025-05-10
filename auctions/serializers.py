@@ -74,7 +74,10 @@ class BidSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         price = data.get('price')
-        auction_id = data.get('auction_id')
+        auction = data.get('auction')
+        auction_id = auction.id if auction else None
+        if auction_id is None:
+            raise serializers.ValidationError({"auction": "Auction ID is required."})
 
         if price is None or price <= 0:
             raise serializers.ValidationError({"price": "Price must be greater than 0."})

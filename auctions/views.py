@@ -97,17 +97,13 @@ class CategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class BidListCreateView(generics.ListCreateAPIView):
+    queryset = Bid.objects.all()
     serializer_class = BidSerializer
     def get_permissions(self):
         if self.request.method == 'POST':
             return [IsAuthenticated()]
         else:
             return [AllowAny()]
-
-    def get_queryset(self):
-        auction_id = self.kwargs['auction_id']
-        return Bid.objects.filter(auction_id=auction_id).order_by('-price')
-
 
 
 class BidDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -117,13 +113,7 @@ class BidDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def update(self, request, *args, **kwargs):
         bid = self.get_object()
-
-        # Check auction state
-        try:
-            auction = Auction.objects.get(id=bid.auction_id)
-        except Auction.DoesNotExist:
-            return Response({"detail": "Associated auction not found."},
-                            status=status.HTTP_404_NOT_FOUND)
+        auction = bid.auction
 
         if not auction.is_open:
             return Response({"detail": "Cannot edit bid. Auction is closed."},
@@ -133,13 +123,7 @@ class BidDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def destroy(self, request, *args, **kwargs):
         bid = self.get_object()
-
-        # Check auction state
-        try:
-            auction = Auction.objects.get(id=bid.auction_id)
-        except Auction.DoesNotExist:
-            return Response({"detail": "Associated auction not found."},
-                            status=status.HTTP_404_NOT_FOUND)
+        auction = bid.auction
 
         if not auction.is_open:
             return Response({"detail": "Cannot delete bid. Auction is closed."},
