@@ -88,14 +88,8 @@ class AuctionListCreateView(generics.ListCreateAPIView):
 
         return queryset
 
-    def perform_create(self, serializer):
-        category_name = self.request.data.get('category')
-        try:
-            category = Category.objects.get(name=category_name)
-        except Category.DoesNotExist:
-            raise ValidationError({"category": "Category does not exist."})
-        
-        serializer.save(creator=self.request.user, category=category)
+    def perform_create(self, serializer):        
+        serializer.save(creator=self.request.user)
 
 
 class AuctionDetailView(generics.RetrieveUpdateDestroyAPIView):
