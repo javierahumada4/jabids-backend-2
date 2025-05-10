@@ -16,15 +16,6 @@ from rest_framework.response import Response
 from .permissions import IsOwnerOrAdmin  # Your custom permission
 
 
-
-class BaseListCreateView(generics.ListCreateAPIView):
-    def get_permissions(self):
-        if self.request.method == 'POST':
-            return [IsAuthenticated()]
-        else:
-            return [AllowAny()]
-
-
 class AuctionListCreateView(generics.ListCreateAPIView):
     serializer_class = AuctionSerializer
     def get_permissions(self):
@@ -105,16 +96,17 @@ class CategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = CategorySerializer
 
 
-class BidListCreateView(BaseListCreateView):
+class BidListCreateView(generics.ListCreateAPIView):
     serializer_class = BidSerializer
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAuthenticated()]
+        else:
+            return [AllowAny()]
 
     def get_queryset(self):
         auction_id = self.kwargs['auction_id']
         return Bid.objects.filter(auction_id=auction_id).order_by('-price')
-
-    def perform_create(self, serializer):
-        auction_id = self.kwargs['auction_id']
-        serializer.save(auction_id=auction_id, bidder_name=self.request.user.username)
 
 
 

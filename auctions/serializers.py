@@ -60,10 +60,17 @@ class AuctionDetailSerializer(BaseAuctionSerializer):
 
 
 class BidSerializer(serializers.ModelSerializer):
+    bidder = serializers.PrimaryKeyRelatedField(
+        queryset=CustomUser.objects.all(), write_only=True
+    )
+    auction = serializers.PrimaryKeyRelatedField(
+        queryset=Auction.objects.all(), write_only=True
+    )
+
     class Meta:
         model = Bid
-        fields = ('id', 'price', 'creation_date', 'bidder_name', 'auction_id')
-        read_only_fields = ('creation_date', )
+        fields = '__all__'
+        read_only_fields = ('creation_date', 'bidder', 'auction')
 
     def validate(self, data):
         price = data.get('price')
