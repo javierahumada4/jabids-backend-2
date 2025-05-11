@@ -6,7 +6,20 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: python -m gunicorn jabidsBackend.wsgi:application
     envVars:
-      - key: DJANGO_SETTINGS_MODULE
-        value: jabidsBackend.settings
-      - key: PYTHON_VERSION
-        value: 3.11
+      - key: CREATE_SUPERUSER
+        value: True
+      - key: DATABASE_URL
+        value: postgresql://db_javids_user:QLxH3rB5wE0r2qD1Q6rXuhGikmguPLYR@dpg-d0fp2cqdbo4c73an3e8g-a/db_javids
+      - key: DEBUG
+        value: False
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: javiahumada2004@hotmail.com
+      - key: DJANGO_SUPERUSER_PASSWORD
+        value: Imat01,2004
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: Imat01
+      - key: SECRET_KEY
+        value: django-insecure-z=n$axtvlrgnjiwmsh*9)ez$v&bjrw$d@bea)h&p)x!6mr9ad-
+      
+    postDeployScript: |
+      python manage.py createsuperuser --no-input
