@@ -20,7 +20,11 @@ services:
         value: Imat02
       - key: SECRET_KEY
         value: django-insecure-z=n$axtvlrgnjiwmsh*9)ez$v&bjrw$d@bea)h&p)x!6mr9ad-
+      - key: DJANGO_SETTINGS_MODULE
+        value: jabidsBackend.settings
       
     postDeployScript: |
       python manage.py migrate
+      echo "Migraciones correctas"
       python manage.py createsuperuser --no-input
+      echo "Superusuario creado"
