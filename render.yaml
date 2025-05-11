@@ -22,4 +22,5 @@ services:
         value: django-insecure-z=n$axtvlrgnjiwmsh*9)ez$v&bjrw$d@bea)h&p)x!6mr9ad-
       
     postDeployScript: |
+      python manage.py migrate
       python manage.py createsuperuser --no-input
