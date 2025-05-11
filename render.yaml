@@ -17,7 +17,7 @@ services:
       - key: DJANGO_SUPERUSER_PASSWORD
         value: Imat01,2004
       - key: DJANGO_SUPERUSER_USERNAME
-        value: Imat01
+        value: Imat02
       - key: SECRET_KEY
         value: django-insecure-z=n$axtvlrgnjiwmsh*9)ez$v&bjrw$d@bea)h&p)x!6mr9ad-
       
