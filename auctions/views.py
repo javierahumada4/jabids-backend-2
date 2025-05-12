@@ -98,7 +98,6 @@ class CategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class BidListCreateView(generics.ListCreateAPIView):
-    queryset = Bid.objects.all()
     serializer_class = BidSerializer
     def get_permissions(self):
         if self.request.method == 'POST':
