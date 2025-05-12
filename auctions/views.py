@@ -105,6 +105,13 @@ class BidListCreateView(generics.ListCreateAPIView):
             return [IsAuthenticated()]
         else:
             return [AllowAny()]
+        
+    def get_queryset(self):
+        auction_id = self.request.query_params.get('auction_id')
+        queryset = Bid.objects.all()
+        if auction_id:
+            queryset = queryset.filter(auction_id=auction_id)
+        return queryset
 
 
 class BidDetailView(generics.RetrieveUpdateDestroyAPIView):
