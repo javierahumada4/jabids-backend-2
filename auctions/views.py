@@ -1,11 +1,12 @@
 from django.shortcuts import render
 from rest_framework import generics, status
-from .models import Auction, Category, Bid
+from .models import Auction, Category, Bid, Rating
 from .serializers import (
     AuctionSerializer,
     AuctionDetailSerializer,
     CategorySerializer,
     BidSerializer,
+    RatingSerializer,
 )
 from django.db.models import Q
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -130,3 +131,13 @@ class BidDetailView(generics.RetrieveUpdateDestroyAPIView):
                             status=status.HTTP_400_BAD_REQUEST)
 
         return super().destroy(request, *args, **kwargs)
+
+class RatingListCreateView(generics.ListCreateAPIView):
+    queryset = Rating.objects.all()
+    serializer_class = RatingSerializer
+    permission_classes = [IsAuthenticated]
+
+class RatingDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Rating.objects.all()
+    serializer_class = RatingSerializer
+    permission_classes = [IsAuthenticated]

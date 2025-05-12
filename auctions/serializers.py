@@ -1,9 +1,9 @@
 from rest_framework import serializers
-from .models import Auction, Category, Bid
+from .models import Auction, Category, Bid, Rating
 from users.models import CustomUser
 from django.utils import timezone
 from datetime import timedelta
-
+from django.db import models
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -29,6 +29,7 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
     creator = serializers.PrimaryKeyRelatedField(
         queryset=CustomUser.objects.all(), write_only=True
     )
+    rating = serializers.SerializerMethodField()
 
     def validate_closing_date(self, value):
         now = timezone.now()
@@ -39,6 +40,10 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
                 "Closing date must be at least 15 days from now."
             )
         return value
+    
+    def get_rating(self, obj):
+        avg = obj.ratings.aggregate(avg=models.Avg('value'))['avg']
+        return round(avg or 1.0, 2)
 
     class Meta:
         model = Auction
@@ -96,3 +101,12 @@ class BidSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"price": "Bid must be higher than the current highest bid."})
 
         return data
+
+class RatingSerializer(serializers.ModelSerializer):
+    user = serializers.PrimaryKeyRelatedField(queryset=CustomUser.objects.all())
+    auction = serializers.PrimaryKeyRelatedField(queryset=Auction.objects.all())
+
+    class Meta:
+        model = Rating
+        fields = "__all__"
+        read_only_fields = ('id', 'user', 'auction')

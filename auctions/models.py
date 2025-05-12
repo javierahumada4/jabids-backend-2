@@ -27,10 +27,6 @@ class Auction(models.Model):
         max_digits=10, decimal_places=2
     )
     stock: int = models.IntegerField(validators=[MinValueValidator(1)])
-    rating: models.DecimalField = models.DecimalField(
-        max_digits=3, decimal_places=2,
-        validators=[MinValueValidator(1), MaxValueValidator(5)]
-    )
     category: Category = models.ForeignKey(
         Category, on_delete=models.CASCADE, related_name='auctions'
     )
@@ -42,6 +38,10 @@ class Auction(models.Model):
     @property
     def is_open(self) -> bool:
         return self.closing_date > timezone.now()
+    
+    @property
+    def rating(self):
+        return self.ratings.aggregate(avg=models.Avg('value'))['avg'] or 1.0
 
     class Meta:
         ordering: tuple = ('id',)
@@ -68,3 +68,17 @@ class Bid(models.Model):
 
     def __str__(self) -> str:
         return f"Bid {self.id} for auction {self.auction_id.id} by {self.bidder_name.username}"
+    
+class Rating(models.Model):
+    value = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='ratings')
+    auction = models.ForeignKey(Auction, on_delete=models.CASCADE, related_name='ratings')
+
+    class Meta:
+        unique_together = ('user', 'auction')
+        ordering = ['auction']
+
+    def __str__(self):
+        return f"Rating {self.value} by {self.user.username} for {self.auction.title}"
