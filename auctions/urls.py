@@ -8,6 +8,8 @@ from .views import (
     BidDetailView,
     RatingListCreateView,
     RatingDetailView,
+    ComentDetailView,
+    ComentListCreateView,
 )
 
 app_name = 'auctions'
@@ -26,4 +28,8 @@ urlpatterns = [
     # Ratings
     path('<int:auction_id>/ratings/', RatingListCreateView.as_view(), name='rating-list'),
     path('<int:auction_id>/ratings/<int:pk>/', RatingDetailView.as_view(), name='rating-detail'),
+
+    # Comments
+    path('<int:auction_id>/comments/', ComentListCreateView.as_view(), name='comment-list'),
+    path('<int:auction_id>/comments/<int:pk>/', ComentDetailView.as_view(), name='comment-detail'),
 ]

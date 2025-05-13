@@ -82,3 +82,22 @@ class Rating(models.Model):
 
     def __str__(self):
         return f"Rating {self.value} by {self.user.username} for {self.auction.title}"
+
+class Coment(models.Model):
+    title: str = models.CharField(max_length=150)
+    text: str = models.TextField()
+    creation_date: timezone.datetime = models.DateTimeField(auto_now_add=True)
+    last_update: timezone.datetime = models.DateTimeField(auto_now=True)
+    
+    user: CustomUser = models.ForeignKey(
+        CustomUser, on_delete=models.CASCADE, related_name='comments'
+    )
+    auction: Auction = models.ForeignKey(
+        Auction, on_delete=models.CASCADE, related_name='comments'
+    )
+
+    class Meta:
+        ordering: tuple = ('creation_date',)
+
+    def __str__(self) -> str:
+        return f"Comment by {self.user.username} on {self.auction.title}"

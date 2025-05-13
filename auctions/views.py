@@ -1,12 +1,13 @@
 from django.shortcuts import render
 from rest_framework import generics, status
-from .models import Auction, Category, Bid, Rating
+from .models import Auction, Category, Bid, Rating, Coment
 from .serializers import (
     AuctionSerializer,
     AuctionDetailSerializer,
     CategorySerializer,
     BidSerializer,
     RatingSerializer,
+    ComentSerializer,
 )
 from django.db.models import Q
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -147,3 +148,19 @@ class RatingDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Rating.objects.all()
     serializer_class = RatingSerializer
     permission_classes = [IsAuthenticated]
+
+
+class ComentListCreateView(generics.ListCreateAPIView):
+    queryset = Coment.objects.all()
+    serializer_class = ComentSerializer
+    
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAuthenticated()]
+        else:
+            return [AllowAny()]
+        
+class ComentDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Coment.objects.all()
+    serializer_class = ComentSerializer
+    permission_classes = [IsAuthenticated, IsOwnerOrAdmin]

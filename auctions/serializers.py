@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Auction, Category, Bid, Rating
+from .models import Auction, Category, Bid, Rating, Coment
 from users.models import CustomUser
 from django.utils import timezone
 from datetime import timedelta
@@ -108,5 +108,14 @@ class RatingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Rating
+        fields = "__all__"
+        read_only_fields = ('id', 'user', 'auction')
+
+class ComentSerializer(serializers.ModelSerializer):
+    user = serializers.PrimaryKeyRelatedField(queryset=CustomUser.objects.all())
+    auction = serializers.PrimaryKeyRelatedField(queryset=Auction.objects.all())
+
+    class Meta:
+        model = Coment
         fields = "__all__"
         read_only_fields = ('id', 'user', 'auction')
