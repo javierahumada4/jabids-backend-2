@@ -45,7 +45,7 @@ class Auction(models.Model):
     
     @property
     def price(self):
-        highest_bid = Bid.objects.filter(auction_id=self).order_by('-price').first()
+        highest_bid = self.bids.order_by('-price').first()
         if highest_bid:
             return highest_bid.price
         return self.starting_price
