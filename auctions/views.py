@@ -73,6 +73,7 @@ class AuctionListCreateView(generics.ListCreateAPIView):
                 queryset = queryset.filter(price__lte=max_price)
             except ValueError:
                 raise ValidationError("Max price must be a number.")
+        return queryset
 
 
 class AuctionDetailView(generics.RetrieveUpdateDestroyAPIView):
