@@ -154,6 +154,11 @@ class ComentListCreateView(generics.ListCreateAPIView):
         else:
             return [AllowAny()]
         
+    def perform_create(self, serializer):
+        auction_id = self.kwargs.get('auction_id')
+        auction = Auction.objects.get(id=auction_id)
+        serializer.save(user=self.request.user, auction=auction)
+        
 class ComentDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Coment.objects.all()
     serializer_class = ComentSerializer
