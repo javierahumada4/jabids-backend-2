@@ -30,6 +30,7 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
         queryset=CustomUser.objects.all(), write_only=True
     )
     rating = serializers.SerializerMethodField()
+    price = serializers.SerializerMethodField()
 
     def validate_closing_date(self, value):
         now = timezone.now()
@@ -44,6 +45,12 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
     def get_rating(self, obj):
         avg = obj.ratings.aggregate(avg=models.Avg('value'))['avg']
         return round(avg or 1.0, 2)
+    
+    def get_price(self, obj):
+        highest_bid = Bid.objects.filter(auction_id=obj).order_by('-price').first()
+        if highest_bid:
+            return highest_bid.price
+        return obj.starting_price
 
     class Meta:
         model = Auction

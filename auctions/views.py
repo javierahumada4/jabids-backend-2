@@ -42,21 +42,8 @@ class AuctionListCreateView(generics.ListCreateAPIView):
         if category:
             queryset = queryset.filter(category__name__icontains=category)
 
-        # Subquery to get highest bid per auction
-        highest_bid_subquery = Bid.objects.filter(
-            auction_id=OuterRef('pk')
-        ).order_by('-price').values('price')[:1]
-
-        # Use Coalesce so that auctions with no bids fall back to starting_price
-        queryset = queryset.annotate(
-            current_price=Coalesce(
-                Subquery(highest_bid_subquery, output_field=DecimalField()),
-                F('starting_price')
-            )
-        )
-
-        # Min price filter
-        min_price = self.request.query_params.get('min_price')
+        # Price filter
+        min_price, max_price = self.request.query_params.get('min_price'), self.request.query_params.get('max_price')
         if min_price:
             try:
                 min_price = float(min_price)
@@ -64,21 +51,18 @@ class AuctionListCreateView(generics.ListCreateAPIView):
                 raise ValidationError("Min price must be a number.")
             if min_price < 0:
                 raise ValidationError("Min price must be greater than or equal to 0.")
-            queryset = queryset.filter(current_price__gte=min_price)
-
-        # Max price filter
-        max_price = self.request.query_params.get('max_price')
+            queryset = queryset.filter(price__gte=min_price)
+            
         if max_price:
             try:
                 max_price = float(max_price)
             except ValueError:
                 raise ValidationError("Max price must be a number.")
-            if min_price and max_price < min_price:
-                raise ValidationError("Max price must be greater than min price.")
             if max_price < 0:
                 raise ValidationError("Max price must be greater than or equal to 0.")
-            queryset = queryset.filter(current_price__lte=max_price)
-
+            if min_price and max_price < min_price:
+                raise ValidationError("Max price must be greater than min price.")
+            queryset = queryset.filter(price__lte=max_price)
         return queryset
 
 
