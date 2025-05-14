@@ -20,17 +20,17 @@ from .permissions import IsOwnerOrAdmin  # Your custom permission
 
 class AuctionListCreateView(generics.ListCreateAPIView):
     serializer_class = AuctionSerializer
+
     def get_permissions(self):
         if self.request.method == 'POST':
             return [IsAuthenticated()]
-        else:
-            return [AllowAny()]
+        return [AllowAny()]
 
     def get_queryset(self):
         bids = Bid.objects.filter(auction_id=OuterRef('pk')).order_by('-price')
         queryset = Auction.objects.annotate(
             highest_bid=Subquery(bids.values('price')[:1]),
-            price=Case(
+            annotated_price=Case(
                 When(highest_bid__isnull=False, then=F('highest_bid')),
                 default=F('starting_price'),
                 output_field=DecimalField(),
@@ -50,7 +50,7 @@ class AuctionListCreateView(generics.ListCreateAPIView):
         if category:
             queryset = queryset.filter(category__name__icontains=category)
 
-        # Price filter
+        # Price filters using annotated_price
         min_price = self.request.query_params.get('min_price')
         max_price = self.request.query_params.get('max_price')
 
@@ -58,8 +58,8 @@ class AuctionListCreateView(generics.ListCreateAPIView):
             try:
                 min_price = float(min_price)
                 if min_price < 0:
-                    raise ValidationError("Min price must be >= 0.")
-                queryset = queryset.filter(price__gte=min_price)
+                    raise ValidationError("Min price must be greater than or equal to 0.")
+                queryset = queryset.filter(annotated_price__gte=min_price)
             except ValueError:
                 raise ValidationError("Min price must be a number.")
 
@@ -67,14 +67,14 @@ class AuctionListCreateView(generics.ListCreateAPIView):
             try:
                 max_price = float(max_price)
                 if max_price < 0:
-                    raise ValidationError("Max price must be >= 0.")
+                    raise ValidationError("Max price must be greater than or equal to 0.")
                 if min_price and max_price < float(min_price):
-                    raise ValidationError("Max price must be >= min price.")
-                queryset = queryset.filter(price__lte=max_price)
+                    raise ValidationError("Max price must be greater than or equal to min price.")
+                queryset = queryset.filter(annotated_price__lte=max_price)
             except ValueError:
                 raise ValidationError("Max price must be a number.")
-        return queryset
 
+        return queryset
 
 class AuctionDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AuctionDetailSerializer
