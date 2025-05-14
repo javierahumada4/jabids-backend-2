@@ -47,7 +47,7 @@ class BaseAuctionSerializer(serializers.ModelSerializer):
         return round(avg or 1.0, 2)
     
     def get_price(self, obj):
-        highest_bid = Bid.objects.filter(auction_id=obj).order_by('-price').first()
+        highest_bid = obj.bids.order_by('-price').first()
         if highest_bid:
             return highest_bid.price
         return obj.starting_price
