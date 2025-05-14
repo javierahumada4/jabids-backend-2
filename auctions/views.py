@@ -9,7 +9,7 @@ from .serializers import (
     RatingSerializer,
     ComentSerializer,
 )
-from django.db.models import Q
+from django.db.models import Q, Case, When
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.exceptions import ValidationError
 from django.db.models import OuterRef, Subquery, DecimalField, F
@@ -27,7 +27,15 @@ class AuctionListCreateView(generics.ListCreateAPIView):
             return [AllowAny()]
 
     def get_queryset(self):
-        queryset = Auction.objects.all()
+        bids = Bid.objects.filter(auction_id=OuterRef('pk')).order_by('-price')
+        queryset = Auction.objects.annotate(
+            highest_bid=Subquery(bids.values('price')[:1]),
+            price=Case(
+                When(highest_bid__isnull=False, then=F('highest_bid')),
+                default=F('starting_price'),
+                output_field=DecimalField(),
+            )
+        )
 
         # Text filter
         text = self.request.query_params.get('text')
@@ -43,27 +51,28 @@ class AuctionListCreateView(generics.ListCreateAPIView):
             queryset = queryset.filter(category__name__icontains=category)
 
         # Price filter
-        min_price, max_price = self.request.query_params.get('min_price'), self.request.query_params.get('max_price')
+        min_price = self.request.query_params.get('min_price')
+        max_price = self.request.query_params.get('max_price')
+
         if min_price:
             try:
                 min_price = float(min_price)
+                if min_price < 0:
+                    raise ValidationError("Min price must be >= 0.")
+                queryset = queryset.filter(price__gte=min_price)
             except ValueError:
                 raise ValidationError("Min price must be a number.")
-            if min_price < 0:
-                raise ValidationError("Min price must be greater than or equal to 0.")
-            queryset = queryset.filter(price__gte=min_price)
-            
+
         if max_price:
             try:
                 max_price = float(max_price)
+                if max_price < 0:
+                    raise ValidationError("Max price must be >= 0.")
+                if min_price and max_price < float(min_price):
+                    raise ValidationError("Max price must be >= min price.")
+                queryset = queryset.filter(price__lte=max_price)
             except ValueError:
                 raise ValidationError("Max price must be a number.")
-            if max_price < 0:
-                raise ValidationError("Max price must be greater than or equal to 0.")
-            if min_price and max_price < min_price:
-                raise ValidationError("Max price must be greater than min price.")
-            queryset = queryset.filter(price__lte=max_price)
-        return queryset
 
 
 class AuctionDetailView(generics.RetrieveUpdateDestroyAPIView):
