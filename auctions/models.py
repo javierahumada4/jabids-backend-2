@@ -42,6 +42,13 @@ class Auction(models.Model):
     @property
     def rating(self):
         return self.ratings.aggregate(avg=models.Avg('value'))['avg'] or 1.0
+    
+    @property
+    def price(self):
+        highest_bid = Bid.objects.filter(auction_id=self).order_by('-price').first()
+        if highest_bid:
+            return highest_bid.price
+        return self.starting_price
 
     class Meta:
         ordering: tuple = ('id',)
