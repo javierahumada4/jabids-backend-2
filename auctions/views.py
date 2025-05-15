@@ -181,29 +181,29 @@ class UserAuctionListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        user = self.request.user
-        return Auction.objects.filter(creator=user)
+        user_id = self.request.query_params.get('user_id')
+        return Auction.objects.filter(creator=user_id)
     
 class UserBidListView(generics.ListAPIView):
     serializer_class = BidSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        user = self.request.user
-        return Bid.objects.filter(bidder_name=user)
+        user_id = self.request.query_params.get('user_id')
+        return Bid.objects.filter(bidder_name=user_id)
     
 class UserRatingListView(generics.ListAPIView):
     serializer_class = RatingSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        user = self.request.user
-        return Rating.objects.filter(user=user)
+        user_id = self.request.query_params.get('user_id')
+        return Rating.objects.filter(user=user_id)
     
 class UserComentListView(generics.ListAPIView):
     serializer_class = ComentSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        user = self.request.user
-        return Coment.objects.filter(user=user)
+        user_id = self.request.query_params.get('user_id')
+        return Coment.objects.filter(user=user_id)
