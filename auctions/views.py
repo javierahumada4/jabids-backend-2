@@ -184,7 +184,6 @@ class UserAuctionListView(generics.ListAPIView):
         queryset = Auction.objects.all()
         user_id = self.request.query_params.get('user_id')
         if user_id:
-            user_id = int(user_id)
             queryset = queryset.filter(creator=user_id)
         return queryset
     
