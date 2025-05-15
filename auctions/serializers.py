@@ -76,7 +76,7 @@ class BidSerializer(serializers.ModelSerializer):
         queryset=CustomUser.objects.all(), write_only=True
     )
     auction_id = serializers.PrimaryKeyRelatedField(
-        queryset=Auction.objects.all(), write_only=True
+        queryset=Auction.objects.all()
     )
 
     class Meta:
