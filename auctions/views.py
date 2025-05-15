@@ -1,3 +1,4 @@
+from datetime import datetime
 from django.shortcuts import render
 from rest_framework import generics, status
 from .models import Auction, Category, Bid, Rating, Coment
@@ -174,7 +175,14 @@ class ComentListCreateView(generics.ListCreateAPIView):
 class ComentDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Coment.objects.all()
     serializer_class = ComentSerializer
-    permission_classes = [IsAuthenticated, IsOwnerOrAdmin]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        # We update the date
+        instance = self.get_object()
+        instance.creation_date = datetime.now()
+        instance.save()
+        return super().post(request, *args, **kwargs)
     
 class UserAuctionListView(generics.ListAPIView):
     serializer_class = AuctionSerializer

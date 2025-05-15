@@ -73,7 +73,7 @@ class AuctionDetailSerializer(BaseAuctionSerializer):
 
 class BidSerializer(serializers.ModelSerializer):
     bidder_name = serializers.PrimaryKeyRelatedField(
-        queryset=CustomUser.objects.all(), write_only=True
+        queryset=CustomUser.objects.all()
     )
     auction_id = serializers.PrimaryKeyRelatedField(
         queryset=Auction.objects.all()
