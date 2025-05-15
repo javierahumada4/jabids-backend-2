@@ -175,3 +175,35 @@ class ComentDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Coment.objects.all()
     serializer_class = ComentSerializer
     permission_classes = [IsAuthenticated, IsOwnerOrAdmin]
+    
+class UserAuctionListView(generics.ListAPIView):
+    serializer_class = AuctionSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return Auction.objects.filter(user=user)
+    
+class UserBidListView(generics.ListAPIView):
+    serializer_class = BidSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return Bid.objects.filter(user=user)
+    
+class UserRatingListView(generics.ListAPIView):
+    serializer_class = RatingSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return Rating.objects.filter(user=user)
+    
+class UserComentListView(generics.ListAPIView):
+    serializer_class = ComentSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return Coment.objects.filter(user=user)
