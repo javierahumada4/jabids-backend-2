@@ -156,9 +156,9 @@ class ComentListCreateView(generics.ListCreateAPIView):
         
     def get_queryset(self):
         queryset = Coment.objects.all()
-        auction = self.request.query_params.get('auction')
-        if auction:
-            queryset = queryset.filter(auction=auction)
+        auction_id = self.request.query_params.get('auction_id')
+        if auction_id:
+            queryset = queryset.filter(auction=auction_id)
         return queryset
         
 class ComentDetailView(generics.RetrieveUpdateDestroyAPIView):
