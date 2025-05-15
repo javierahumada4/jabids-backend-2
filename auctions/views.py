@@ -182,7 +182,7 @@ class UserAuctionListView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return Auction.objects.filter(user=user)
+        return Auction.objects.filter(creator=user)
     
 class UserBidListView(generics.ListAPIView):
     serializer_class = BidSerializer
@@ -190,7 +190,7 @@ class UserBidListView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return Bid.objects.filter(user=user)
+        return Bid.objects.filter(bidder_name=user)
     
 class UserRatingListView(generics.ListAPIView):
     serializer_class = RatingSerializer
